@@ -659,6 +659,16 @@
       document.querySelectorAll('a[href="#quote"], [data-open-quote]'),
       function (el) { el.addEventListener("click", function (e) { e.preventDefault(); openQuote(); }); }
     );
+    // Ad traffic can land straight on the form: divinefinishdetailing.com/#quote
+    // (or ?quote=1). Matching loosely on purpose, because ad platforms append
+    // their own click params and can leave the hash looking like "#quote?fbclid=..."
+    (function () {
+      var h = (location.hash || "").replace(/^#/, "");
+      if (h.indexOf("quote") === 0 || /[?&]quote=1/.test(location.search)) {
+        setTimeout(openQuote, 300);
+      }
+    })();
+
     var x = modal.querySelector(".qm-close");
     if (x) x.addEventListener("click", function () { modal.close(); });
     modal.addEventListener("click", function (e) { if (e.target === modal) modal.close(); });
