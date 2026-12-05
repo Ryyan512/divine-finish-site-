@@ -3,6 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  /* ===== META PIXEL =====
+     Paste the dataset ID from Ryyan's Events Manager between the quotes below.
+     That is the ONLY line to change. While it is empty nothing loads, no
+     request goes to Meta, and the site behaves exactly as it does now, so this
+     is safe to ship before the ID exists.
+     Note: the <noscript> fallback image from Meta's stock snippet is left out
+     on purpose, because it needs the ID hardcoded in the markup. It only covers
+     PageView from browsers with JS disabled, which cannot fire any of the other
+     events anyway. Worth adding once the ID below is filled in. */
+  var META_PIXEL_ID = "";
+
+  window.dfTrack = function (name, params, custom) {
+    if (!window.fbq) return;
+    try { fbq(custom ? "trackCustom" : "track", name, params || {}); } catch (e) {}
+  };
+
+  if (META_PIXEL_ID) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', META_PIXEL_ID);
+    fbq('track', 'PageView');
+  }
+</script>
 </head>
 <body>
 <title>Divine Finish Detailing</title>
@@ -624,6 +651,7 @@
       lastFocus = document.activeElement;
       modal.showModal();
       document.body.style.overflow = "hidden";
+      window.dfTrack("QuoteFormOpened", {}, true);
       var first = modal.querySelector("#f-name");
       if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
     }
@@ -657,6 +685,7 @@
 
   // ===== QUOTE FORM (Formspree) =====
   var FORMSPREE_ENDPOINT = "https://formspree.io/f/xaeejggv"; // Divine Finish Quotes
+  // Meta Pixel ID lives in the <head> at the top of this file, as META_PIXEL_ID.
   var PHONE_DISPLAY = "(469) 922-0001";
 
   (function wireForm() {
@@ -798,6 +827,7 @@
       fetch(FORMSPREE_ENDPOINT, { method: "POST", body: data, headers: { "Accept": "application/json" } })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(r); })
         .then(function () {
+          window.dfTrack("Lead", { content_category: "Quote request", vehicles: count });
           form.reset();
           resetVehicles();
           show("ok", "<strong>Got it, " + name.split(" ")[0] + ".</strong> We'll reach out shortly with a quote and a time. Need it faster? Call " + PHONE_DISPLAY + ".");
