@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
   /* ===== META PIXEL =====
-     Paste the dataset ID from Ryyan's Events Manager between the quotes below.
-     That is the ONLY line to change. While it is empty nothing loads, no
-     request goes to Meta, and the site behaves exactly as it does now, so this
-     is safe to ship before the ID exists.
-     Note: the <noscript> fallback image from Meta's stock snippet is left out
-     on purpose, because it needs the ID hardcoded in the markup. It only covers
-     PageView from browsers with JS disabled, which cannot fire any of the other
-     events anyway. Worth adding once the ID below is filled in. */
-  var META_PIXEL_ID = "";
+     Divine Finish dataset, live. Blanking the ID below switches all Meta
+     tracking off cleanly: nothing loads and no request leaves the page.
+     Events sent: PageView on load, QuoteFormOpened when the quote modal is
+     opened, Lead on a successful form submission (with the vehicle count).
+     Meta's "Automatic events" setting must stay OFF in Events Manager, or it
+     detects the form submit and fires a second Lead on top of ours. */
+  var META_PIXEL_ID = "1886832709435503";
 
   window.dfTrack = function (name, params, custom) {
     if (!window.fbq) return;
@@ -30,6 +28,8 @@
     fbq('track', 'PageView');
   }
 </script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+  src="https://www.facebook.com/tr?id=1886832709435503&amp;ev=PageView&amp;noscript=1"></noscript>
 </head>
 <body>
 <title>Divine Finish Detailing</title>
