@@ -481,7 +481,7 @@
       <div>
         <p class="eyebrow">Service Area</p>
         <h2 id="area-h" style="margin-top:14px">Austin and the cities around it</h2>
-        <p class="note">Mobile only &mdash; we come to you with the tools and the products. You'll just need a water spigot and a power outlet we can reach. If your city isn't listed, ask. We probably cover it.</p>
+        <p class="note">Mobile only &mdash; we come to you with the tools and the products, and set up right where the car is parked. If your city isn't listed, ask. We probably cover it.</p>
       </div>
       <!-- SERVICE AREA: edit this list. Keep "main" on the primary city. -->
       <ul class="cities" aria-label="Cities we serve">
@@ -572,8 +572,6 @@
       <label>Photos<textarea id="f-photos" name="photo_note" rows="2" placeholder="Optional. Want to send photos? Say so here and we'll reply with where to text them."></textarea></label>
 
       <div id="form-msg" class="msg" hidden role="status" aria-live="polite"></div>
-
-      <p class="form-note">Heads up: we'll need access to a water spigot and a power outlet where the car is parked.</p>
 
       <div class="form-foot">
         <button class="btn btn-red" id="submit-btn" type="submit">Request My Quote</button>
@@ -840,7 +838,7 @@
           window.dfTrack("Lead", { content_category: "Quote request", vehicles: count });
           form.reset();
           resetVehicles();
-          show("ok", "<strong>Got it, " + name.split(" ")[0] + ".</strong> We'll reach out shortly with a quote and a time. Need it faster? Call " + PHONE_DISPLAY + ".");
+          show("ok", "<strong>Got it, " + name.split(" ")[0] + ".</strong> We'll reach out shortly with a quote and a time. So we can get set up, we'll need a water spigot and an outlet we can reach where the car is parked. Need it faster? Call " + PHONE_DISPLAY + ".");
         })
         .catch(function () {
           show("err", "<strong>Something went wrong sending the form.</strong> Call or text us at <a href=\"tel:4699220001\">" + PHONE_DISPLAY + "</a> and we'll take care of you.");
