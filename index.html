@@ -27,6 +27,80 @@
     fbq('init', META_PIXEL_ID);
     fbq('track', 'PageView');
   }
+
+  /* ===== LEAD SOURCE TRACKING =====
+     Records where a visitor came from on their FIRST page of the session and
+     holds it until they submit the quote form, so every Formspree email says
+     which channel produced the lead. First touch wins: if someone lands from
+     an ad and then clicks around, the ad still gets the credit.
+
+     Note on fbclid: Facebook and Instagram append it to outbound links from
+     BOTH ads and ordinary posts, so on its own it cannot separate paid from
+     organic. Only a utm_source on the ad's own destination URL can do that. */
+  (function () {
+    var KEY = "df_lead_source";
+
+    function collect() {
+      var p;
+      try { p = new URLSearchParams(location.search); } catch (e) { p = null; }
+      var get = function (k) { try { return (p && p.get(k)) || ""; } catch (e) { return ""; } };
+      return {
+        fbclid: get("fbclid"),
+        gclid: get("gclid"),
+        ttclid: get("ttclid"),
+        msclkid: get("msclkid"),
+        utm_source: get("utm_source"),
+        utm_medium: get("utm_medium"),
+        utm_campaign: get("utm_campaign"),
+        utm_content: get("utm_content"),
+        utm_term: get("utm_term"),
+        referrer: document.referrer || "",
+        landing_page: location.pathname + location.search,
+        first_seen: new Date().toString()
+      };
+    }
+
+    function label(d) {
+      var s = (d.utm_source || "").toLowerCase();
+      var m = (d.utm_medium || "").toLowerCase();
+      var paid = /paid|cpc|ppc|^ad$|ads/.test(m);
+
+      if (s) {
+        var who = /meta|facebook|^fb$|instagram|^ig$/.test(s) ? "Meta"
+                : /google/.test(s) ? "Google"
+                : /tiktok/.test(s) ? "TikTok"
+                : d.utm_source;
+        return (paid ? "PAID AD - " : "") + who
+             + (d.utm_campaign ? " (" + d.utm_campaign + ")" : "");
+      }
+
+      if (d.gclid)  return "PAID AD - Google Ads";
+      if (d.msclkid) return "PAID AD - Microsoft Ads";
+      if (d.ttclid) return "TikTok link";
+      if (d.fbclid) return "Facebook/Instagram link - could be the ad OR a regular post";
+
+      var r = (d.referrer || "").toLowerCase();
+      if (!r) return "Direct - typed it in, saved link, or from a text";
+      if (/instagram\./.test(r))                 return "Instagram (organic)";
+      if (/facebook\.|fb\.com|fb\.me/.test(r)) return "Facebook (organic)";
+      if (/google\./.test(r))                    return "Google search (organic)";
+      if (/bing\.|duckduckgo\.|yahoo\./.test(r)) return "Search engine (organic)";
+      if (/tiktok\./.test(r))                    return "TikTok (organic)";
+      if (/yelp\./.test(r))                      return "Yelp";
+      if (/nextdoor\./.test(r))                  return "Nextdoor";
+      try { return "Referral - " + new URL(d.referrer).hostname; }
+      catch (e) { return "Referral - " + d.referrer; }
+    }
+
+    var stored = null;
+    try { stored = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!stored || !stored.label) {
+      stored = collect();
+      stored.label = label(stored);
+      try { sessionStorage.setItem(KEY, JSON.stringify(stored)); } catch (e) {}
+    }
+    window.dfLeadSource = stored;
+  })();
 </script>
 <noscript><img height="1" width="1" style="display:none" alt=""
   src="https://www.facebook.com/tr?id=1886832709435503&amp;ev=PageView&amp;noscript=1"></noscript>
@@ -827,6 +901,24 @@
       });
       data.append("vehicles", lines.join("\n"));
       data.append("vehicle_count", String(count));
+
+      // Where this person came from, so the email says it outright.
+      var ls = window.dfLeadSource || {};
+      data.append("lead_source", ls.label || "Unknown");
+      data.append("lead_source_detail", [
+        ls.referrer     ? "came from: " + ls.referrer : "",
+        ls.utm_source   ? "utm_source: " + ls.utm_source : "",
+        ls.utm_medium   ? "utm_medium: " + ls.utm_medium : "",
+        ls.utm_campaign ? "utm_campaign: " + ls.utm_campaign : "",
+        ls.utm_content  ? "utm_content: " + ls.utm_content : "",
+        ls.fbclid       ? "fbclid: yes" : "",
+        ls.gclid        ? "gclid: yes" : "",
+        ls.landing_page ? "landed on: " + ls.landing_page : "",
+        ls.first_seen   ? "first seen: " + ls.first_seen : ""
+      ].filter(Boolean).join("  |  ") || "no tracking data available");
+
+      // Put the source in the email subject so it is readable on a phone.
+      data.set("_subject", "New Quote Request - " + (ls.label || "Unknown source"));
 
       var original = btn.textContent;
       btn.disabled = true;
